@@ -311,6 +311,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     </style>
 </head>
 <body>
+<div id="exp-loading-cover" style="position:fixed;inset:0;z-index:2147483647;background:#000;"></div>
     <div id="start-mode-modal" class="fixed inset-0 z-[200] bg-slate-950/98 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="w-full max-w-2xl bg-slate-900 border border-amber-500/70 rounded-2xl p-5 shadow-2xl">
             <div class="text-center mb-4">
@@ -28690,8 +28691,8 @@ showStartModeScreen();
 </script>
 
 <style id="exp-standalone-style">
-body.exp-standalone > *:not(#expedition-modal):not(script):not(style) { display: none !important; }
-body.exp-standalone { background: #05080f !important; }
+body.exp-standalone > *:not(#expedition-modal):not(#exp-loading-cover):not(script):not(style) { display: none !important; }
+body.exp-standalone { background: #000 !important; }
 body.exp-standalone #expedition-modal {
     position: fixed !important;
     inset: 0 !important;
@@ -28713,18 +28714,33 @@ body.exp-standalone #expedition-modal .exp-close { display: none !important; }
         if (testBtn) testBtn.click();
         setTimeout(function () {
             var attempts = 0;
+            function hideCover() {
+                var cover = document.getElementById('exp-loading-cover');
+                if (!cover) return;
+                cover.style.transition = 'opacity .25s ease';
+                cover.style.opacity = '0';
+                setTimeout(function () { cover.remove(); }, 300);
+            }
             function open() {
                 attempts++;
                 try {
                     if (typeof openExpedition === 'function') openExpedition();
+                    if (typeof getExpeditionState === 'function') {
+                        var ex = getExpeditionState();
+                        if (ex.difficultyPromptOpen && typeof chooseExpeditionDifficulty === 'function') chooseExpeditionDifficulty('normal');
+                    }
                 } catch (err) {
                     console.error('expedition standalone boot failed', err);
                 }
-                var modal = document.getElementById('expedition-modal');
-                if (modal && modal.classList.contains('hidden') && attempts < 8) setTimeout(open, 350);
+                if (document.querySelector('.exp-target-card')) {
+                    setTimeout(hideCover, 250);
+                    return;
+                }
+                if (attempts < 15) setTimeout(open, 300);
+                else hideCover();
             }
             open();
-        }, 800);
+        }, 600);
     }
     document.addEventListener('pointerdown', function () {
         try { if (typeof expeditionBgmPlayCurrent === 'function') expeditionBgmPlayCurrent(); } catch (err) {}
