@@ -28744,6 +28744,15 @@ body.exp-standalone .exp-instant-win { display: none !important; }
             return (btn.innerText || '').indexOf('测试专用') >= 0;
         });
         if (testBtn) testBtn.click();
+        function setStandaloneGold() {
+            try {
+                if (typeof state !== 'undefined' && state.resources) {
+                    state.resources.gold = 200;
+                    if (typeof expeditionSaveMainGame === 'function') expeditionSaveMainGame();
+                }
+            } catch (err) {}
+        }
+        setTimeout(setStandaloneGold, 0);
         setTimeout(function () {
             var attempts = 0;
             function hideCover() {
@@ -28755,6 +28764,7 @@ body.exp-standalone .exp-instant-win { display: none !important; }
             }
             function open() {
                 attempts++;
+                setStandaloneGold();
                 try {
                     if (typeof openExpedition === 'function') openExpedition();
                 } catch (err) {
