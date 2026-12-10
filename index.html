@@ -28719,6 +28719,7 @@ body.exp-standalone #expedition-modal {
     backdrop-filter: blur(2px) !important;
 }
 body.exp-standalone #expedition-modal .exp-close { display: none !important; }
+body.exp-standalone .exp-instant-win { display: none !important; }
 </style>
 <script>
 (function () {
@@ -28741,10 +28742,6 @@ body.exp-standalone #expedition-modal .exp-close { display: none !important; }
                 attempts++;
                 try {
                     if (typeof openExpedition === 'function') openExpedition();
-                    if (typeof getExpeditionState === 'function') {
-                        var ex = getExpeditionState();
-                        if (ex.difficultyPromptOpen && typeof chooseExpeditionDifficulty === 'function') chooseExpeditionDifficulty('normal');
-                    }
                 } catch (err) {
                     console.error('expedition standalone boot failed', err);
                 }
