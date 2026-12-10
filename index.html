@@ -28725,6 +28725,22 @@ body.exp-standalone .exp-instant-win { display: none !important; }
 (function () {
     function boot() {
         document.body.classList.add('exp-standalone');
+        try {
+            var initial = getExpeditionState();
+            // 旧版独立包曾自动写入 normal；第一次进入新版本时强制重新选一次。
+            if (localStorage.getItem('expStandaloneDifficultyV1') !== '1') {
+                initial.difficulty = null;
+                initial.difficultyPromptOpen = true;
+            }
+        } catch (err) {}
+        document.addEventListener('click', function () {
+            setTimeout(function () {
+                try {
+                    var ex = getExpeditionState();
+                    if (ex.difficulty) localStorage.setItem('expStandaloneDifficultyV1', '1');
+                } catch (err) {}
+            }, 0);
+        }, true);
         var testBtn = Array.prototype.find.call(document.querySelectorAll('button'), function (btn) {
             return (btn.innerText || '').indexOf('测试专用') >= 0;
         });
