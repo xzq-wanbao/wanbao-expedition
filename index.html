@@ -29141,11 +29141,12 @@ body.exp-standalone #expedition-modal {
 }
 body.exp-standalone #expedition-modal .exp-close { display: none !important; }
 body.exp-standalone .exp-instant-win { display: none !important; }
+body.exp-standalone-session #btn-expedition { display: none !important; }
 </style>
 <script>
 (function () {
     function boot() {
-        document.body.classList.add('exp-standalone');
+        document.body.classList.add('exp-standalone', 'exp-standalone-session');
         try {
             var initial = getExpeditionState();
             // 旧版独立包曾自动写入 normal；第一次进入新版本时强制重新选一次。
